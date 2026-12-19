@@ -2,6 +2,9 @@ const translations = {
   en: {
     language: "Language",
     currency: "Currency",
+    theme: "Theme",
+    themeDark: "Dark",
+    themeLight: "Light",
     campaignStart: "Campaign Start",
     campaignEnd: "Campaign End",
     totalRevenue: "Total Revenue",
@@ -26,6 +29,9 @@ const translations = {
   bg: {
     language: "Език",
     currency: "Валута",
+    theme: "Тема",
+    themeDark: "Тъмна",
+    themeLight: "Светла",
     campaignStart: "Начало на кампанията",
     campaignEnd: "Край на кампанията",
     totalRevenue: "Общ оборот",
@@ -56,10 +62,12 @@ const currencySymbols = {
 };
 
 const maxCampaignMonths = 60;
+const themeStorageKey = "leadpredictor-theme";
 
 const campaignParameters = {
   language: "en",
   currency: "USD",
+  theme: "dark",
   campaignStart: "2026-05-08",
   campaignEnd: "2026-11-04",
   totalRevenue: 10000,
@@ -70,6 +78,7 @@ const campaignParameters = {
 
 const languageSelect = document.querySelector("#language-select");
 const currencySelect = document.querySelector("#currency-select");
+const themeSelect = document.querySelector("#theme-select");
 const campaignStart = document.querySelector("#campaign-start");
 const campaignEnd = document.querySelector("#campaign-end");
 const totalRevenue = document.querySelector("#total-revenue");
@@ -100,6 +109,7 @@ function updateLanguage(language) {
 
   document.querySelector(".flag").dataset.flag = language;
   languageSelect.setAttribute("aria-label", language === "bg" ? "Език" : "Language");
+  themeSelect.setAttribute("aria-label", translations[language].theme);
   totalRevenue.setAttribute("aria-label", translations[language].totalRevenue);
   averageOrderValue.setAttribute("aria-label", translations[language].averageOrderValue);
   calculateResults();
@@ -110,6 +120,27 @@ function updateCurrency(currency) {
   document.querySelectorAll(".currency-symbol").forEach((symbol) => {
     symbol.textContent = currencySymbols[currency];
   });
+}
+
+function updateTheme(theme) {
+  campaignParameters.theme = theme;
+  document.documentElement.dataset.theme = theme;
+  themeSelect.value = theme;
+
+  try {
+    localStorage.setItem(themeStorageKey, theme);
+  } catch (error) {
+    // The theme still applies for this visit when storage is unavailable.
+  }
+}
+
+function getSavedTheme() {
+  try {
+    const theme = localStorage.getItem(themeStorageKey);
+    return theme === "light" || theme === "dark" ? theme : "dark";
+  } catch (error) {
+    return "dark";
+  }
 }
 
 function updateSlider(slider, output) {
@@ -292,6 +323,10 @@ currencySelect.addEventListener("change", (event) => {
   updateCurrency(event.target.value);
 });
 
+themeSelect.addEventListener("change", (event) => {
+  updateTheme(event.target.value);
+});
+
 campaignStart.addEventListener("change", (event) => {
   campaignParameters.campaignStart = event.target.value;
   campaignEnd.min = event.target.value;
@@ -326,6 +361,7 @@ prospectResponseRate.addEventListener("input", (event) => {
   calculateResults();
 });
 
+updateTheme(getSavedTheme());
 updateSlider(leadResponseRate, leadResponseOutput);
 updateSlider(prospectResponseRate, prospectResponseOutput);
 campaignEnd.min = campaignStart.value;
