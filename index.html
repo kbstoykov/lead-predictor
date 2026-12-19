@@ -44,7 +44,7 @@
 
         <label class="field">
           <span class="field-label" data-i18n="campaignEnd">Campaign End</span>
-          <input id="campaign-end" type="date" value="2026-06-04">
+          <input id="campaign-end" type="date" value="2026-11-04">
         </label>
 
         <label class="field">
@@ -68,45 +68,10 @@
     <section class="dashboard" aria-label="Campaign dashboard">
       <div class="dashboard-main">
         <section class="chart-panel" aria-label="Monthly results chart">
-          <div class="chart-plot">
-            <span class="axis-title">y-axis</span>
-            <div class="chart-bars" aria-hidden="true">
-              <div class="month-column">
-                <div class="bar" style="height: 92px;"></div>
-                <span>1 month</span>
-              </div>
-              <div class="month-column">
-                <div class="bar" style="height: 77px;"></div>
-                <span>2b people</span>
-              </div>
-              <div class="month-column">
-                <div class="bar" style="height: 62px;"></div>
-                <span>40 people</span>
-              </div>
-              <div class="month-column">
-                <div class="bar" style="height: 48px;"></div>
-                <span>50 people</span>
-              </div>
-              <div class="month-column">
-                <div class="bar" style="height: 67px;"></div>
-                <span>10 people</span>
-              </div>
-              <div class="month-column">
-                <div class="bar" style="height: 114px;"></div>
-                <span>100 people</span>
-              </div>
-              <div class="month-column">
-                <div class="bar" style="height: 143px;"></div>
-                <span>125 people</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="chart-tooltip" aria-label="Example chart values">
-            <strong>Month 1-3</strong>
-            <span>Prospects: 125</span>
-            <span>Leads: 25</span>
-            <span>Customers: 10</span>
+          <div class="chart-body">
+            <span class="axis-title" data-i18n="month">Month</span>
+            <div class="chart-rows" id="chart-rows"></div>
+            <div class="chart-x-axis" id="chart-x-axis"></div>
           </div>
         </section>
 

@@ -184,14 +184,87 @@ select {
   border-right: 1px solid rgba(255, 255, 255, 0.03);
 }
 
-.chart-plot {
+.chart-body {
   position: absolute;
   left: 18px;
-  right: 0;
+  right: 16px;
   top: 14px;
   bottom: 0;
+}
+
+.chart-rows {
+  position: absolute;
+  left: 22px;
+  right: 24px;
+  top: 0;
+  bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   border-left: 1px solid rgba(199, 212, 226, 0.12);
-  border-bottom: 1px solid rgba(199, 212, 226, 0.12);
+}
+
+.chart-row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  min-height: 22px;
+  outline: 0;
+}
+
+.chart-row:focus-visible {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.row-label {
+  color: #dce5ee;
+  font-size: 9px;
+  text-align: center;
+}
+
+.row-track {
+  position: relative;
+  height: 75%;
+}
+
+.row-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 0 2px 2px 0;
+  transition: width 180ms ease;
+}
+
+.bar-prospects {
+  background: #5d738f;
+}
+
+.bar-leads {
+  background: #6b7f99;
+}
+
+.bar-customers {
+  background: #899bb0;
+}
+
+.chart-x-axis {
+  position: absolute;
+  left: 46px;
+  right: 24px;
+  bottom: 0;
+  height: 26px;
+  border-top: 1px solid rgba(199, 212, 226, 0.12);
+}
+
+.axis-tick {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  color: #dce5ee;
+  font-size: 9px;
+  white-space: nowrap;
 }
 
 .axis-title {
@@ -206,56 +279,28 @@ select {
   writing-mode: horizontal-tb;
 }
 
-.chart-bars {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(42px, 1fr));
-  align-items: end;
-  height: 100%;
-  padding: 18px 12px 0;
-  gap: 8px;
-}
 
-.month-column {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.month-column .bar {
-  width: 100%;
-  min-height: 34px;
-  background: #5d738f;
-  opacity: 0.92;
-}
-
-.month-column:nth-child(2n) .bar {
-  background: #6b7f99;
-}
-
-.month-column span {
-  min-height: 24px;
-  padding-top: 4px;
-  color: #111b27;
-  font-size: 7px;
-  text-align: center;
-}
 
 .chart-tooltip {
+  display: none;
   position: absolute;
   left: 50%;
-  top: 100px;
+  top: 50%;
   z-index: 2;
-  width: 94px;
+  width: 130px;
   padding: 7px 8px;
+  transform: translateY(-50%);
   border: 1px solid #1d2a3a;
   background: #26364a;
   box-shadow: 0 2px 7px rgba(0, 0, 0, 0.18);
   color: #edf3fa;
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.35;
+}
+
+.chart-row:hover .chart-tooltip,
+.chart-row:focus-visible .chart-tooltip {
+  display: block;
 }
 
 .chart-tooltip strong,
@@ -461,11 +506,7 @@ select {
     grid-template-columns: 1fr;
   }
 
-  .chart-bars {
-    gap: 3px;
-  }
-
-  .month-column span {
+  .axis-tick {
     font-size: 6px;
   }
 }
