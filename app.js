@@ -14,7 +14,14 @@ const translations = {
     leads: "Leads",
     customers: "Customers",
     datesRequired: "Enter campaign start and end dates.",
-    datesOrder: "Campaign end must be after campaign start."
+    datesOrder: "Campaign end must be after campaign start.",
+    datesTooLong: "The campaign can last at most 60 months.",
+    valuesRequired: "Enter total revenue and average order value.",
+    revenueInvalid: "Total revenue must be greater than zero.",
+    averageInvalid: "Average order value must be greater than zero.",
+    leadRateInvalid: "Lead response rate must be between 1 and 100.",
+    prospectRateInvalid: "Prospect response rate must be between 1 and 100.",
+    valuesTooLarge: "The values are too large to calculate."
   },
   bg: {
     language: "Език",
@@ -31,7 +38,14 @@ const translations = {
     leads: "Leads",
     customers: "Customers",
     datesRequired: "Въведете начална и крайна дата на кампанията.",
-    datesOrder: "Крайната дата трябва да е след началната."
+    datesOrder: "Крайната дата трябва да е след началната.",
+    datesTooLong: "Кампанията не може да е по-дълга от 60 месеца.",
+    valuesRequired: "Попълнете оборот и средна стойност на поръчка.",
+    revenueInvalid: "Общият оборот трябва да бъде по-голям от нула.",
+    averageInvalid: "Средната стойност на поръчка трябва да бъде по-голяма от нула.",
+    leadRateInvalid: "Процентът на Lead Response трябва да е между 1 и 100.",
+    prospectRateInvalid: "Процентът на Prospect Response трябва да е между 1 и 100.",
+    valuesTooLarge: "Стойностите са твърде големи за изчисление."
   }
 };
 
@@ -40,6 +54,8 @@ const currencySymbols = {
   EUR: "€",
   BGN: "лв."
 };
+
+const maxCampaignMonths = 60;
 
 const campaignParameters = {
   language: "en",
@@ -82,8 +98,7 @@ function updateLanguage(language) {
     element.textContent = translations[language][key];
   });
 
-  const flag = document.querySelector(".flag");
-  flag.textContent = language === "bg" ? "🇧🇬" : "🇬🇧";
+  document.querySelector(".flag").dataset.flag = language;
   languageSelect.setAttribute("aria-label", language === "bg" ? "Език" : "Language");
   totalRevenue.setAttribute("aria-label", translations[language].totalRevenue);
   averageOrderValue.setAttribute("aria-label", translations[language].averageOrderValue);
@@ -97,54 +112,76 @@ function updateCurrency(currency) {
   });
 }
 
+function updateSlider(slider, output) {
+  output.value = `${Number(slider.value).toFixed(2)}%`;
+  slider.style.setProperty("--fill", `${slider.value}%`);
+}
+
 function calculateResults() {
   const revenue = Number(totalRevenue.value);
   const averageOrder = Number(averageOrderValue.value);
   const leadRate = Number(leadResponseRate.value);
   const prospectRate = Number(prospectResponseRate.value);
-  let message = "";
+  const t = translations[campaignParameters.language];
+  const hasDates = Boolean(campaignStart.value && campaignEnd.value);
+  const validDateOrder = hasDates && campaignEnd.value > campaignStart.value;
+  let error = null;
 
-  if (!campaignStart.value || !campaignEnd.value) {
-    message = translations[campaignParameters.language].datesRequired;
-  } else if (campaignEnd.value <= campaignStart.value) {
-    message = translations[campaignParameters.language].datesOrder;
+  if (!hasDates) {
+    error = { message: t.datesRequired, fields: [campaignStart, campaignEnd].filter((field) => !field.value) };
+  } else if (!validDateOrder) {
+    error = { message: t.datesOrder, fields: [campaignStart, campaignEnd] };
+  } else if (getCampaignMonths(campaignStart.value, campaignEnd.value) > maxCampaignMonths) {
+    error = { message: t.datesTooLong, fields: [campaignStart, campaignEnd] };
   } else if (totalRevenue.value === "" || averageOrderValue.value === "") {
-    message = campaignParameters.language === "bg"
-      ? "Попълнете оборот и средна стойност на поръчка."
-      : "Enter total revenue and average order value.";
+    error = {
+      message: t.valuesRequired,
+      fields: [totalRevenue, averageOrderValue].filter((field) => field.value === "")
+    };
   } else if (!Number.isFinite(revenue) || revenue <= 0) {
-    message = campaignParameters.language === "bg"
-      ? "Общият оборот трябва да бъде по-голям от нула."
-      : "Total revenue must be greater than zero.";
+    error = { message: t.revenueInvalid, fields: [totalRevenue] };
   } else if (!Number.isFinite(averageOrder) || averageOrder <= 0) {
-    message = campaignParameters.language === "bg"
-      ? "Средната стойност на поръчка трябва да бъде по-голяма от нула."
-      : "Average order value must be greater than zero.";
-  } else if (!Number.isFinite(leadRate) || leadRate <= 0 || leadRate > 100) {
-    message = campaignParameters.language === "bg"
-      ? "Процентът на Lead Response трябва да е между 1 и 100."
-      : "Lead response rate must be between 1 and 100.";
-  } else if (!Number.isFinite(prospectRate) || prospectRate <= 0 || prospectRate > 100) {
-    message = campaignParameters.language === "bg"
-      ? "Процентът на Prospect Response трябва да е между 1 и 100."
-      : "Prospect response rate must be between 1 and 100.";
+    error = { message: t.averageInvalid, fields: [averageOrderValue] };
+  } else if (!Number.isFinite(leadRate) || leadRate < 1 || leadRate > 100) {
+    error = { message: t.leadRateInvalid, fields: [leadResponseRate] };
+  } else if (!Number.isFinite(prospectRate) || prospectRate < 1 || prospectRate > 100) {
+    error = { message: t.prospectRateInvalid, fields: [prospectResponseRate] };
   }
 
-  calculationMessage.textContent = message;
+  let customers = 0;
+  let leads = 0;
+  let prospects = 0;
 
-  if (message) {
+  if (!error) {
+    customers = Math.ceil(revenue / averageOrder);
+    leads = Math.ceil(customers * 100 / leadRate);
+    prospects = Math.ceil(leads * 100 / prospectRate);
+
+    if (![customers, leads, prospects].every((value) => Number.isSafeInteger(value))) {
+      error = { message: t.valuesTooLarge, fields: [totalRevenue, averageOrderValue] };
+    }
+  }
+
+  [campaignStart, campaignEnd, totalRevenue, averageOrderValue, leadResponseRate, prospectResponseRate]
+    .forEach((field) => {
+      const invalid = Boolean(error && error.fields.includes(field));
+      field.classList.toggle("invalid", invalid);
+      field.setAttribute("aria-invalid", String(invalid));
+    });
+
+  calculationMessage.textContent = error ? error.message : "";
+
+  if (error) {
     prospectsValue.textContent = "–";
     leadsValue.textContent = "–";
     customersValue.textContent = "–";
+    leadRateValue.textContent = "–";
+    customerRateValue.textContent = "–";
     leadsProgress.style.width = "0%";
     customersProgress.style.width = "0%";
     renderChart(null);
     return;
   }
-
-  const customers = Math.ceil(revenue / averageOrder);
-  const leads = Math.ceil(customers * 100 / leadRate);
-  const prospects = Math.ceil(leads * 100 / prospectRate);
 
   customersValue.textContent = customers.toLocaleString();
   leadsValue.textContent = leads.toLocaleString();
@@ -240,7 +277,8 @@ function renderChart(chart) {
   const tickCount = Math.round(axisMaximum / step);
   for (let index = 0; index <= tickCount; index++) {
     const value = index * step;
-    const tick = createElement("span", "axis-tick", `${Number(value.toFixed(2)).toLocaleString()} ${t.people}`);
+    const tick = createElement("span", "axis-tick", Number(value.toFixed(2)).toLocaleString());
+    tick.append(createElement("span", "tick-unit", ` ${t.people}`));
     tick.style.left = `${value / axisMaximum * 100}%`;
     chartXAxis.append(tick);
   }
@@ -278,16 +316,18 @@ averageOrderValue.addEventListener("input", (event) => {
 
 leadResponseRate.addEventListener("input", (event) => {
   campaignParameters.leadResponseRate = Number(event.target.value);
-  leadResponseOutput.value = `${event.target.value}%`;
+  updateSlider(event.target, leadResponseOutput);
   calculateResults();
 });
 
 prospectResponseRate.addEventListener("input", (event) => {
   campaignParameters.prospectResponseRate = Number(event.target.value);
-  prospectResponseOutput.value = `${event.target.value}%`;
+  updateSlider(event.target, prospectResponseOutput);
   calculateResults();
 });
 
+updateSlider(leadResponseRate, leadResponseOutput);
+updateSlider(prospectResponseRate, prospectResponseOutput);
 campaignEnd.min = campaignStart.value;
 campaignStart.max = campaignEnd.value;
 calculateResults();
