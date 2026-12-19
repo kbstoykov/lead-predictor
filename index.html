@@ -117,7 +117,7 @@
               <h2>Prospects</h2>
               <span class="metric-percent">100%</span>
             </header>
-            <strong class="metric-value">125</strong>
+            <strong class="metric-value" id="prospects-value">125</strong>
             <div class="progress"><span></span></div>
           </article>
 
@@ -125,9 +125,9 @@
             <header>
               <span class="metric-icon" aria-hidden="true">●</span>
               <h2>Leads</h2>
-              <span class="metric-percent">20%</span>
+              <span class="metric-percent" id="lead-rate-value">20%</span>
             </header>
-            <strong class="metric-value">25</strong>
+            <strong class="metric-value" id="leads-value">25</strong>
             <div class="progress"><span></span></div>
           </article>
 
@@ -135,15 +135,17 @@
             <header>
               <span class="metric-icon" aria-hidden="true">▣</span>
               <h2>Customers</h2>
-              <span class="metric-percent">8%</span>
+              <span class="metric-percent" id="customer-rate-value">8%</span>
             </header>
-            <strong class="metric-value">10</strong>
+            <strong class="metric-value" id="customers-value">10</strong>
             <div class="progress"><span></span></div>
           </article>
         </aside>
       </div>
 
       <section class="range-controls" aria-label="Response rates">
+        <p id="calculation-message" class="calculation-message" role="alert" aria-live="polite"></p>
+
         <label class="range-field">
           <span data-i18n="leadResponseRate">Lead Response Rate</span>
           <span class="range-line">

@@ -343,6 +343,18 @@ select {
   background: #17283b;
 }
 
+.calculation-message {
+  min-height: 18px;
+  margin: 0;
+  color: #ffd8d8;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.calculation-message:empty {
+  display: none;
+}
+
 .range-field {
   display: grid;
   grid-template-rows: 20px 28px;
